@@ -1,0 +1,123 @@
+{{- range $name, $service := .Values.services }}
+
+{{- if $service.enabled }}
+
+---
+apiVersion: apps/v1
+kind: Deployment
+
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Values.namespace }}
+
+  labels:
+    app: {{ $name }}
+    {{- include "ecommerce.labels" $ | nindent 4 }}
+
+spec:
+
+  replicas: {{ $service.replicaCount }}
+
+  revisionHistoryLimit: 5
+
+  selector:
+    matchLabels:
+      app: {{ $name }}
+
+  strategy:
+
+    type: RollingUpdate
+
+    rollingUpdate:
+
+      maxSurge: 1
+
+      maxUnavailable: 0
+
+  template:
+
+    metadata:
+
+      labels:
+
+        app: {{ $name }}
+
+    spec:
+
+      serviceAccountName: {{ include "ecommerce.serviceAccountName" $ }}
+
+      containers:
+
+      - name: {{ $name }}
+
+        image: "{{ $service.image.repository }}:{{ $service.image.tag }}"
+
+        imagePullPolicy: {{ $service.image.pullPolicy }}
+
+        ports:
+
+        - containerPort: {{ $service.containerPort }}
+
+        env:
+
+{{- range $key,$value := $service.env }}
+
+        - name: {{ $key }}
+
+          value: "{{ $value }}"
+
+{{- end }}
+
+        envFrom:
+
+        - configMapRef:
+
+            name: {{ include "ecommerce.fullname" $ }}-config
+
+        resources:
+
+{{ toYaml $service.resources | indent 10 }}
+
+        livenessProbe:
+
+          httpGet:
+
+            path: /
+
+            port: {{ $service.containerPort }}
+
+          initialDelaySeconds: 20
+
+          periodSeconds: 10
+
+          timeoutSeconds: 5
+
+          failureThreshold: 3
+
+        readinessProbe:
+
+          httpGet:
+
+            path: /
+
+            port: {{ $service.containerPort }}
+
+          initialDelaySeconds: 10
+
+          periodSeconds: 5
+
+          timeoutSeconds: 5
+
+          failureThreshold: 3
+
+{{- if $.Values.imagePullSecrets }}
+
+      imagePullSecrets:
+
+{{ toYaml $.Values.imagePullSecrets | indent 8 }}
+
+{{- end }}
+
+{{- end }}
+
+{{- end }}

@@ -1,0 +1,36 @@
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+
+metadata:
+  name: ecommerce
+  namespace: argocd
+
+spec:
+
+  project: default
+
+  source:
+
+    repoURL: https://github.com/<YOUR_GITHUB_USERNAME>/ecommerce-microservices.git
+
+    targetRevision: HEAD
+
+    path: helm/ecommerce
+
+  destination:
+
+    server: https://kubernetes.default.svc
+
+    namespace: ecommerce
+
+  syncPolicy:
+
+    automated:
+
+      prune: true
+
+      selfHeal: true
+
+    syncOptions:
+
+    - CreateNamespace=true

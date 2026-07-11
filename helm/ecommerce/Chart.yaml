@@ -1,0 +1,19 @@
+apiVersion: v2
+name: ecommerce
+description: Helm chart for Ecommerce microservice application
+type: application
+version: 0.1.0
+appVersion: "1.0.0"
+home: https://github.com/username/ecommerce-microservices
+keywords:
+  - ecommerce
+  - microservices
+  - kubernetes
+  - helm
+  - argocd
+maintainers:
+  - name: Chandra sekhar
+    email: csmohanty99@gmail.com
+
+sources:
+  - https://giuthub.com/username/ecommerce-microservices

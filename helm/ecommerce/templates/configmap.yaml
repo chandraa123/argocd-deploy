@@ -1,0 +1,26 @@
+apiVersion: v1
+kind: ConfigMap
+
+metadata:
+
+  name: {{ include "ecommerce.fullname" . }}-config
+
+  namespace: {{ .Values.namespace }}
+
+  labels:
+
+    {{- include "ecommerce.labels" . | nindent 4 }}
+
+data:
+
+  PRODUCT_SERVICE_URL: "http://product-service:5001/products"
+
+  ORDER_SERVICE_URL: "http://order-service:5002/order"
+
+  PAYMENT_SERVICE_URL: "http://payment-service:5003/pay"
+
+  NOTIFICATION_SERVICE_URL: "http://notification-service:5004/notify"
+
+  LOG_LEVEL: "INFO"
+
+  ENVIRONMENT: "development"

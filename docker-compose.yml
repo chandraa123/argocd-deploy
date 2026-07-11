@@ -1,0 +1,43 @@
+services:
+
+  frontend:
+    build: ./frontend
+    container_name: frontend
+    ports:
+      - "5000:5000"
+    environment:
+      PRODUCT_SERVICE_URL: http://product-service:5001/products
+    depends_on:
+      - product-service
+
+  product-service:
+    build: ./Product_service
+    container_name: product-service
+    ports:
+      - "5001:5001"
+
+  order-service:
+    build: ./Order_Service
+    container_name: order-service
+    ports:
+      - "5002:5002"
+    environment:
+      PAYMENT_SERVICE_URL: http://payment-service:5003/pay
+    depends_on:
+      - payment-service
+
+  payment-service:
+    build: ./Payment_Service
+    container_name: payment-service
+    ports:
+      - "5003:5003"
+    environment:
+      NOTIFICATION_SERVICE_URL: http://notification-service:5004/notify
+    depends_on:
+      - notification-service
+
+  notification-service:
+    build: ./Notification_Service
+    container_name: notification-service
+    ports:
+      - "5004:5004"

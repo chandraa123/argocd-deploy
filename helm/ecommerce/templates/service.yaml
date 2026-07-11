@@ -1,0 +1,40 @@
+{{- range $name, $service := .Values.services }}
+
+{{- if $service.enabled }}
+
+---
+apiVersion: v1
+kind: Service
+
+metadata:
+  name: {{ $name }}
+  namespace: {{ $.Values.namespace }}
+
+  labels:
+    app: {{ $name }}
+    {{- include "ecommerce.labels" $ | nindent 4 }}
+
+spec:
+
+  type: {{ $service.service.type }}
+
+  selector:
+    app: {{ $name }}
+
+  ports:
+
+    - name: http
+
+      port: {{ $service.service.port }}
+
+      targetPort: {{ $service.service.targetPort }}
+
+{{- if eq $service.service.type "NodePort" }}
+
+      nodePort: {{ $service.service.nodePort }}
+
+{{- end }}
+
+{{- end }}
+
+{{- end }}
